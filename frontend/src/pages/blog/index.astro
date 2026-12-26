@@ -1,17 +1,23 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import { getPageData } from '../../lib/api.js';
+import { blogImage } from '../../lib/images.js';
+import CmsImage from '../../components/CmsImage.astro';
 
 const [blogData, categoriesData] = await Promise.all([
     getPageData('blogIndex'),
     getPageData('blogCategories'),
 ]);
 
+
 const posts = blogData.results ?? [];
 const categories = categoriesData.results ?? [];
 const activeCategories = categories.filter(cat => cat.post_count > 0);
 
 const featuredPost = posts[0] ?? null;
+const featuredImage = await blogImage(featuredPost);
+
 const featuredCats = featuredPost
     ? featuredPost.categories.map(c => c.slug).join(' ')
     : '';
@@ -20,6 +26,14 @@ const remainingPosts = posts.slice(1).map(post => ({
     ...post,
     catSlugs: post.categories.map(c => c.slug).join(' ')
 }));
+
+const remainingPostWithFallbackImg = remainingPosts.map(async (post) => {
+    const imgWithFallback = await blogImage(post);
+    return {
+        ...post,
+        blogImage: imgWithFallback,
+    }
+});
 
 const formatDate = (dateStr, short = false) =>
     new Date(dateStr).toLocaleDateString('en-US', short
@@ -42,7 +56,7 @@ const formatDate = (dateStr, short = false) =>
 
             {activeCategories.length > 0 && (
                 <div class="cat-tabs">
-                    <button class="cat-tab active" data-cat="all">All</button>
+                    <button class="cat-tab" data-cat="all">All</button>
                     {activeCategories.map(cat => (
                         <button class="cat-tab" data-cat={cat.slug}>
                             {cat.icon} {cat.name}
@@ -67,10 +81,8 @@ const formatDate = (dateStr, short = false) =>
         {featuredPost && (
             <div class="featured-post" data-cats={featuredCats}>
                 <div class="featured-img-wrap">
-                    {featuredPost.hero_image
-                        ? <img src={featuredPost.hero_image} alt={featuredPost.title} />
-                        : <div class="img-placeholder"></div>
-                    }
+                    <CmsImage img={featuredImage} ratio={4 / 3} />
+                    {/* <Image src={featuredImage.src} alt={featuredPost.title} layout='constrained' /> */}
                     <span class="featured-label">Latest Post</span>
                 </div>
                 <div class="featured-body">
@@ -98,15 +110,13 @@ const formatDate = (dateStr, short = false) =>
             </div>
         )}
 
-        {remainingPosts.length > 0 && (
+        {remainingPostWithFallbackImg.length > 0 && (
             <div class="posts-grid" id="posts-grid">
-                {remainingPosts.map(post => (
+                {remainingPostWithFallbackImg.map(post => (
                     <a href={`/blog/${post.slug}`} class="post-card" data-cats={post.catSlugs}>
                         <div class="card-img">
-                            {post.hero_image
-                                ? <img src={post.hero_image} alt={post.title} />
-                                : <div class="img-placeholder"></div>
-                            }
+                            <CmsImage img={post.blogImg} ratio={16 / 9} alt={post.blogImg.isFallback ? '' : post.title} />
+                            {/* <Image src={post.blogImg.src} alt={post.blogImg.isFallback ? '' : post.title} layout='constrained' /> */}
                         </div>
                         <div class="card-body">
                             <div class="post-cats">
@@ -137,7 +147,10 @@ const formatDate = (dateStr, short = false) =>
     const featuredPost = document.querySelector('.featured-post');
     const postCards = document.querySelectorAll('.post-card');
     const emptyState = document.getElementById('empty-state');
-
+    const catParam = new URLSearchParams(window.location.search).get('category') || 'all';
+    const activeTab = document.querySelector(`[data-cat="${catParam}"]`);
+    
+    activeTab?.classList.add('active');
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
             tabs.forEach(t => t.classList.remove('active'));

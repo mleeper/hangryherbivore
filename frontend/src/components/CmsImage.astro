@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+const { img, ratio = 16 / 9, width = 1200, sizes = '(max-width: 768px) 100vw, 800px', loading = "lazy", ...rest } = Astro.props;
+---
+{img && (
+    <Image
+        src={img.url}
+        format='webp'
+        width={width}
+        height={Math.round(width / ratio)}
+        widths={[400, 800, width]}
+        sizes={sizes}
+        alt={img.alt ?? ''}
+        loading={loading}
+        {...rest}
+    />
+)}

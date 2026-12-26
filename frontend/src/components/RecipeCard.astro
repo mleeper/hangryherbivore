@@ -1,4 +1,5 @@
 ---
+import CmsImage from './CmsImage.astro';
 interface Props {
     recipe: {
         title: string;
@@ -7,7 +8,7 @@ interface Props {
         cook_time?: number;
         cost_per_serving?: number;
         category?: { name: string; slug: string; };
-        hero_image?: { url: string; };
+        image?: { url: string, alt: string; width: number; height: number };
         badge?: string;
     }
 }
@@ -17,10 +18,8 @@ const { recipe } = Astro.props;
 
 <a href={`/recipes/${recipe.slug}`} class="recipe-card">
     <div class="card-img">
-        {recipe.hero_image ? (
-            <img src={recipe.hero_image.url} alt={recipe.title} />
-        ) : (
-            <div class="img-placeholder"></div>
+        {recipe.image && recipe.image.url ? <CmsImage img={recipe.image} ratio={16 / 9} /> : (
+            <div class="img-placeholder"><span>📷</span><small>Photo coming soon</small></div>
         )}
         {recipe.badge && (
             <span class="card-badge">{recipe.badge}</span>

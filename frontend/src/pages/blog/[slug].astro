@@ -1,7 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
+import CmsImage from '../../components/CmsImage.astro';
 import { getPageData } from '../../lib/api.js';
 import { blogPostingLd, breadcrumbLd } from '../../lib/jsonld.js';
+import { blogImage } from '../../lib/images.js';
 
 export async function getStaticPaths() {
     const { results } = await getPageData('blogIndex');
@@ -14,12 +17,14 @@ export async function getStaticPaths() {
 // Fetch full post data — list endpoint doesn't include content
 const { slug } = Astro.params;
 const post = await getPageData('blogPost', slug);
+const img = await blogImage(post);
 
 const {
     title,
     excerpt,
     content,
     hero_image,
+    og_image,
     categories,
     tags,
     related_posts,
@@ -54,7 +59,7 @@ const hasRelated = related_posts && related_posts.length > 0;
 <Layout
     title={meta.seo_title || title}
     description={meta.search_description || excerpt}
-    heroImage={hero_image}
+    heroImage={og_image}
 >
     <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(postSchema)} />
     <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(crumbs)} />
@@ -122,14 +127,7 @@ const hasRelated = related_posts && related_posts.length > 0;
 
     <!-- HERO IMAGE -->
     <div class="hero-img-wrap">
-        {hero_image ? (
-            <img src={hero_image} alt={title} class="hero-img" />
-        ) : (
-            <div class="hero-img-placeholder">
-                <span>📷</span>
-                <p>Photo coming soon</p>
-            </div>
-        )}
+        <CmsImage img={img} ratio={16 / 9}  />
     </div>
 
     <!-- POST LAYOUT -->
