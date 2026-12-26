@@ -2,6 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from .models import BlogPost, BlogIndexPage, BlogCategory
+from recipes.utils.images import image_payload
 
 
 class BlogListAPI(APIView):
@@ -28,9 +29,8 @@ class BlogListAPI(APIView):
                     'slug': post.slug,
                     'excerpt': post.excerpt,
                     'first_published_at': post.first_published_at,
-                    'hero_image': post.hero_image.get_rendition(
-                        'fill-800x450'
-                    ).url if post.hero_image else None,
+                    'hero_image': image_payload(request, post.hero_image),
+                    "og_image": request.build_absolute_uri(post.hero_image.get_rendition("fill-1200x630|format-jpeg").url) if post.hero_image else None,
                     'categories': [
                         {
                             'name': cat.name,
@@ -89,9 +89,8 @@ class BlogDetailAPI(APIView):
                 'content': str(post.body),
                 'first_published_at': post.first_published_at,
                 'last_published_at': post.last_published_at,
-                'hero_image': post.hero_image.get_rendition(
-                    'fill-1200x600'
-                ).url if post.hero_image else None,
+                'hero_image': image_payload(request, post.hero_image),
+                "og_image": request.build_absolute_uri(post.hero_image.get_rendition("fill-1200x630|format-jpeg").url) if post.hero_image else None,
                 'categories': [
                     {
                         'name': cat.name,
@@ -113,9 +112,7 @@ class BlogDetailAPI(APIView):
                         'title': r.title,
                         'slug': r.slug,
                         'excerpt': r.excerpt,
-                        'hero_image': r.hero_image.get_rendition(
-                            'fill-400x225'
-                        ).url if r.hero_image else None,
+                        'hero_image': image_payload(request, r.hero_image),
                     }
                     for r in related
                 ],

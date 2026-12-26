@@ -1,16 +1,18 @@
 from rest_framework import serializers
 from .models import RecipePage
+from .utils.images import image_payload
 
 CORE = {"Calories", "Protein", "Carbohydrates", "Total Fat", "Fiber", "Sodium"}
 
 class RecipeSerializer(serializers.ModelSerializer):
-
+    
     ingredients = serializers.SerializerMethodField()
     nutrition = serializers.SerializerMethodField()
     instructions = serializers.SerializerMethodField()
     image = serializers.SerializerMethodField()
     category = serializers.SerializerMethodField()
     meta = serializers.SerializerMethodField()
+    og_image = serializers.SerializerMethodField()
 
     class Meta:
         model = RecipePage
@@ -33,6 +35,7 @@ class RecipeSerializer(serializers.ModelSerializer):
             "image",
             "first_published_at",
             "meta",
+            "og_image",
         ]
 
 
@@ -45,9 +48,7 @@ class RecipeSerializer(serializers.ModelSerializer):
 
 
     def get_image(self, obj):
-        if obj.hero_image:
-            return obj.hero_image.file.url
-        return None
+        return image_payload(self.context["request"], obj.hero_image)
     
     def get_category(self, obj):
         return obj.get_schema_categories()
@@ -62,6 +63,10 @@ class RecipeSerializer(serializers.ModelSerializer):
             'last_published_at': obj.last_published_at,
         }
 
+    def get_og_image(self, obj):
+        request = self.context["request"]
+        return request.build_absolute_uri(obj.hero_image.get_rendition("fill-1200x630|format-jpeg").url) if obj.hero_image else None
+    
     def get_nutrition(self, obj):
         servings = obj.servings or 1
         rows = []
