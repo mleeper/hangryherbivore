@@ -114,7 +114,7 @@ const categories = [
     const cards = Array.from(document.querySelectorAll('.recipe-card-wrap'));
     
     // Pre-filter from ?category=slug
-    const catParam = new URLSearchParams(window.location.search).get('category');
+    const catParam = new URLSearchParams(window.location.search).get('category') || '';
     const pillsWrap = document.getElementById('cat-pills');
     const pills = pillsWrap ? [...pillsWrap.querySelectorAll('.cat-pill')] : [];
     const validSlugs = new Set(pills.map(p => p.dataset.slug));

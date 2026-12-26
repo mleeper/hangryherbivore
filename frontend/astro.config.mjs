@@ -9,4 +9,7 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
   site: 'https://hangryherbivore.com',
+    image: {
+        remotePatterns: [{ hostname: 'hangryherbivore.com', pathname: '/media/**' }],
+    },
 });

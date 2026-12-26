@@ -1,17 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CmsImage from '../components/CmsImage.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import { getPageData } from '../lib/api.js';
 import { FEATURES } from '../lib/config';
 import { websiteLd } from '../lib/jsonld';
+import { recipeImage } from '../lib/images';
 import "../styles/homepage.css"
 
 const homepage = await getPageData('home');
+const recipes = await getPageData('recipes');
+const recipeList = recipes.results ?? recipes;
+
 const { results = [] } = homepage;
 const {
     hero_title,
     hero_subtitle,
     hero_image,
+    og_image,
     hero_cta,
     value_bar,
     how_it_works_title,
@@ -26,15 +32,17 @@ const {
     email_signup_content,
     email_signup_button_text,
     categories,
-    featured_recipes,
     meta,
 } = results[0];
+
+const featured = [...(recipeList ?? [])]
+    .sort((a, b) => Number(!!recipeImage(b)) - Number(!!recipeImage(a))).slice(0, 3);
 ---
 
 <Layout
     title={meta?.title}
     description={hero_subtitle}
-    heroImage={hero_image?.url}
+    heroImage={og_image}
     showLeadMagnet={true}
     leadMagnet={{
         title: email_signup_title,
@@ -58,7 +66,7 @@ const {
 
         <div class="hero-image-wrap">
             {hero_image ? (
-                <img src={hero_image.url} alt={hero_title} class="hero-img" />
+                <CmsImage img={hero_image} ratio={4 / 3} />
             ) : (
                 <div class="hero-img-placeholder"></div>
             )}
@@ -84,14 +92,14 @@ const {
     </div>
 
     <!-- FEATURED RECIPES -->
-    {featured_recipes?.length > 0 && (
+    {featured?.length > 0 && (
         <section class="featured">
             <div class="section-header">
                 <h2>Start With These Budget Staples</h2>
                 <a href="/recipes">View all recipes →</a>
             </div>
             <div class="recipe-grid">
-                {featured_recipes.map(recipe => (
+                {featured.map(recipe => (
                     <RecipeCard recipe={recipe} />
                 ))}
             </div>

@@ -1,7 +1,7 @@
 const SITE = 'https://hangryherbivore.com';
 const NAME = 'Hangry Herbivore';
 
-const abs = (u) => (u ? (u.startsWith('http') ? u : `${SITE}${u}`) : undefined);
+const abs = (u) => (u ? (u.startsWith('https') ? u : `${SITE}${u}`) : undefined);
 const iso = (m) => (m ? `PT${m}M` : undefined);
 const clean = (o) => JSON.parse(JSON.stringify(o)); // drops undefined keys
 
@@ -37,7 +37,7 @@ export function blogPostingLd(post, path) {
         '@type': 'BlogPosting',
         headline: post.title.slice(0, 110),
         description: post.meta?.search_description || post.excerpt,
-        image: post.hero_image ? [abs(post.hero_image)] : undefined,
+        image: post.hero_image ? [abs(post.hero_image.full_url)] : undefined,
         datePublished: post.first_published_at,
         dateModified: post.last_published_at,
         author: publisher,
@@ -59,7 +59,7 @@ export function recipeLd(r, path) {
         '@type': 'Recipe',
         name: r.title,
         description: r.meta?.search_description,
-        image: r.image?.url ? [abs(r.image.url)] : undefined,
+        image: r.cover_image?.full_url ? [abs(r.cover_image.url)] : undefined,
         datePublished: r.first_published_at,
         author: publisher,
         prepTime: iso(r.prep_time),

@@ -4,6 +4,7 @@ import SlidingPanel from '../../components/SlidingPanel.astro';
 import { getPageData } from '../../lib/api.js';
 import { recipeLd, breadcrumbLd } from '../../lib/jsonld.js';
 import Measurements from '../../components/Measurements.astro';
+import CmsImage from '../../components/CmsImage.astro';
 
 export async function getStaticPaths() {
     const { results } = await getPageData('recipes');
@@ -31,6 +32,7 @@ const {
     nutrition,
     instructions,
     image,
+    og_image,
     first_published_at,
     meta,
 } = recipe;
@@ -62,7 +64,7 @@ const hasCategories = category && category.length > 0;
 <Layout
     title={meta.seo_title}
     description={meta.search_description}
-    heroImage={image?.url}
+    heroImage={og_image}
     showLeadMagnet={false}
 >
     {recipeSchema && <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(recipeSchema)} />}
@@ -168,7 +170,7 @@ const hasCategories = category && category.length > 0;
         <!-- Hero image -->
         <div class="recipe-hero-img">
             {image ? (
-                <img src={image.url} alt={title} />
+                <CmsImage img={image} ratio={4 / 3} />
             ) : (
                 <div class="img-placeholder">
                     <span>📷</span>
