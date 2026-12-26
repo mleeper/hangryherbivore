@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import HomePage
+from recipes.utils.images import image_payload
 
 
 class HomeSerializer(serializers.ModelSerializer):
@@ -11,6 +12,7 @@ class HomeSerializer(serializers.ModelSerializer):
     about_cta = serializers.SerializerMethodField()
     categories = serializers.SerializerMethodField()
     meta = serializers.SerializerMethodField()
+    og_image = serializers.SerializerMethodField()
 
 
     class Meta:
@@ -33,12 +35,11 @@ class HomeSerializer(serializers.ModelSerializer):
             "email_signup_button_text",
             "email_signup_content",
             "meta",
+            "og_image",
         ]
 
     def get_hero_image(self, obj):
-        if obj.hero_image:
-            return obj.hero_image.file.url
-        return None
+        return image_payload(self.context["request"], obj.hero_image)
     
     def get_categories(self, obj):
         return obj.get_schema_categories()
@@ -69,3 +70,7 @@ class HomeSerializer(serializers.ModelSerializer):
             'first_published_at': obj.first_published_at,
             'last_published_at': obj.last_published_at,
         }
+    
+    def get_og_image(self, obj):
+        request = self.context["request"]
+        return request.build_absolute_uri(obj.hero_image.get_rendition("fill-1200x630|format-jpeg").url) if obj.hero_image else None

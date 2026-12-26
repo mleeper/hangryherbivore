@@ -204,3 +204,5 @@ ALLOWED_HOSTS = ['hangryherbivore.com', 'www.hangryherbivore.com', 'localhost']
 CSRF_TRUSTED_ORIGINS = ['https://hangryherbivore.com', 'https://*.hangryherbivore.com']
 
 CORS_ALLOW_ALL_ORIGINS = True
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
